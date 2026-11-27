@@ -287,6 +287,14 @@ app.post('/api/auth/login', rateLimit(20, 60_000), (req, res) => {
     return;
   }
   const db = getDb();
+  if (db.users.length === 0) {
+    res.status(409).json({
+      needsSetup: true,
+      error:
+        'Belum ada akun Super Admin di database. Silakan buat akun Administrator pertama terlebih dahulu.',
+    });
+    return;
+  }
   const normalized = email.trim().toLowerCase();
   const user = db.users.find((u) => u.email === normalized);
   if (!user || !verifyPassword(password, user.passwordHash)) {

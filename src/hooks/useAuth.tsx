@@ -27,27 +27,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [schoolName, setSchoolName] = useState("SMK As-Syafi'iyah");
 
   const refreshBootstrapStatus = useCallback(async () => {
-    try {
-      const status = await apiClient.getBootstrapStatus();
-      setNeedsSetup(status.needsSetup);
-      setSchoolName(status.schoolName);
-    } catch {
-      // Keep defaults on transient load error
-    } finally {
-      setLoading(false);
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const status = await apiClient.getBootstrapStatus();
+        setNeedsSetup(status.needsSetup);
+        setSchoolName(status.schoolName);
+        setLoading(false);
+        return;
+      } catch {
+        if (attempt < 2) {
+          await new Promise((r) => setTimeout(r, 1200));
+        }
+      }
     }
+    setLoading(false);
   }, []);
 
   useEffect(() => {
     void refreshBootstrapStatus();
   }, [refreshBootstrapStatus]);
 
-  const login = useCallback(async (email: string, password: string) => {
-    const res = await apiClient.login(email, password);
-    setAuthToken(res.token);
-    setUser(res.user);
-    setNeedsSetup(false);
-  }, []);
+  const login = useCallback(
+    async (email: string, password: string) => {
+      try {
+        const res = await apiClient.login(email, password);
+        setAuthToken(res.token);
+        setUser(res.user);
+        setNeedsSetup(false);
+      } catch (err) {
+        const typed = err as Error & { payload?: { needsSetup?: boolean } };
+        if (typed.payload?.needsSetup) {
+          setNeedsSetup(true);
+        }
+        throw err;
+      }
+    },
+    []
+  );
 
   const bootstrapAdmin = useCallback(
     async (params: {

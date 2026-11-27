@@ -152,6 +152,13 @@ export function LoginPage({ onOpenKiosk }: { onOpenKiosk?: () => void }) {
             </p>
           </div>
 
+          {needsSetup && (
+            <div className="p-3.5 rounded-lg border border-blue-200 bg-blue-50 text-xs text-blue-900 leading-relaxed">
+              Belum ada akun bawaan (default) di database Supabase. Silakan isi form di bawah untuk
+              membuat akun <strong>Super Admin</strong> pertama Anda dan langsung masuk ke sistem.
+            </div>
+          )}
+
           {errorMsg && (
             <div className="p-3.5 rounded-lg border border-red-200 bg-red-50 text-xs text-red-700 font-medium">
               {errorMsg}
