@@ -1,0 +1,65 @@
+{
+  "users": [],
+  "students": [],
+  "teachers": [],
+  "classes": [],
+  "departments": [],
+  "academic_years": [
+    {
+      "id": "ay_2026_2027",
+      "name": "2026/2027",
+      "activeSemester": "GANJIL",
+      "startDate": "2026-07-13",
+      "endDate": "2027-06-25",
+      "isActive": true,
+      "createdAt": "2026-11-27T20:31:13+07:00",
+      "updatedAt": "2026-11-27T20:31:13+07:00"
+    }
+  ],
+  "academic_calendars": [],
+  "attendance_settings": {
+    "id": "default_settings",
+    "schoolName": "SMK As-Syafi'iyah",
+    "startTime": "06:00",
+    "onTimeLimit": "07:00",
+    "lateLimit": "08:30",
+    "closeTime": "11:00",
+    "effectiveDays": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "lateToleranceMinutes": 10,
+    "lowAttendanceThreshold": 85,
+    "faceMatchThreshold": 0.48,
+    "livenessRequired": true,
+    "biometricRetentionDays": 365,
+    "whatsappGatewayEnabled": false,
+    "whatsappWebhookUrl": "",
+    "privacyNoticeVersion": "UU-PDP-27-2022-v1",
+    "updatedAt": "2026-11-27T20:31:13+07:00"
+  },
+  "attendance_sessions": [
+    {
+      "id": "sess_pagi",
+      "name": "Presensi Masuk Pagi",
+      "academicYearId": "ay_2026_2027",
+      "startTime": "06:00",
+      "onTimeLimit": "07:00",
+      "lateLimit": "08:30",
+      "closeTime": "11:00",
+      "isActive": true,
+      "createdAt": "2026-11-27T20:31:13+07:00",
+      "updatedAt": "2026-11-27T20:31:13+07:00"
+    }
+  ],
+  "attendances": [],
+  "face_templates": [],
+  "absence_requests": [],
+  "wali_kelas_notes": [],
+  "notifications": [],
+  "audit_logs": [],
+  "teaching_schedules": []
+}
