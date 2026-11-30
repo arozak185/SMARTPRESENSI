@@ -168,9 +168,9 @@ export function UsersAuditBackupPage({
               />
             </div>
             <div>
-              <label className="block font-medium text-slate-700 mb-1">Email *</label>
+              <label className="block font-medium text-slate-700 mb-1">Username / Email *</label>
               <input
-                type="email"
+                type="text"
                 required
                 value={userForm.email}
                 onChange={(e) => setUserForm((f) => ({ ...f, email: e.target.value }))}

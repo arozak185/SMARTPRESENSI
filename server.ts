@@ -35,6 +35,7 @@ import {
   initDatabase,
   resetAndLoadStarterSchoolData,
   saveDb,
+  syncUsersFromPostgresIfAvailable,
 } from './server/db.ts';
 import {
   addDaysToDateString,
@@ -212,7 +213,8 @@ app.get('/api/kiosk/status', (_req, res) => {
   });
 });
 
-app.get('/api/auth/bootstrap-status', (_req, res) => {
+app.get('/api/auth/bootstrap-status', async (_req, res) => {
+  await syncUsersFromPostgresIfAvailable();
   const db = getDb();
   res.json({
     needsSetup: db.users.length === 0,
@@ -241,8 +243,8 @@ app.post('/api/auth/bootstrap', rateLimit(10, 60_000), (req, res) => {
     res.status(400).json({ error: 'Nama lengkap minimal 3 karakter.' });
     return;
   }
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-    res.status(400).json({ error: 'Format email tidak valid.' });
+  if (!email || email.trim().length < 3 || /\s/.test(email.trim())) {
+    res.status(400).json({ error: 'Format username atau email tidak valid (minimal 3 karakter tanpa spasi).' });
     return;
   }
   if (!password || password.length < 8) {
@@ -280,12 +282,13 @@ app.post('/api/auth/bootstrap', rateLimit(10, 60_000), (req, res) => {
   res.status(201).json({ token, user: sanitizeUser(adminUser) });
 });
 
-app.post('/api/auth/login', rateLimit(20, 60_000), (req, res) => {
+app.post('/api/auth/login', rateLimit(20, 60_000), async (req, res) => {
   const { email, password } = req.body as { email?: string; password?: string };
   if (!email || !password) {
-    res.status(400).json({ error: 'Email dan kata sandi wajib diisi.' });
+    res.status(400).json({ error: 'Username/email dan kata sandi wajib diisi.' });
     return;
   }
+  await syncUsersFromPostgresIfAvailable();
   const db = getDb();
   if (db.users.length === 0) {
     res.status(409).json({
@@ -296,9 +299,11 @@ app.post('/api/auth/login', rateLimit(20, 60_000), (req, res) => {
     return;
   }
   const normalized = email.trim().toLowerCase();
-  const user = db.users.find((u) => u.email === normalized);
+  const user = db.users.find(
+    (u) => u.email.toLowerCase() === normalized || u.name.toLowerCase() === normalized
+  );
   if (!user || !verifyPassword(password, user.passwordHash)) {
-    res.status(401).json({ error: 'Email atau kata sandi tidak sesuai.' });
+    res.status(401).json({ error: 'Username/email atau kata sandi tidak sesuai.' });
     return;
   }
   if (!user.isActive) {
@@ -2051,13 +2056,13 @@ app.post('/api/users', requireAuth, requireRole(['SUPER_ADMIN']), (req: Authenti
     assignedClassId?: string | null;
     teacherId?: string | null;
   };
-  if (!name?.trim() || !email?.trim() || !password || password.length < 8 || !role) {
-    res.status(400).json({ error: 'Nama, email, peran, dan kata sandi (min 8 karakter) wajib diisi.' });
+  if (!name?.trim() || !email?.trim() || email.trim().length < 3 || /\s/.test(email.trim()) || !password || password.length < 8 || !role) {
+    res.status(400).json({ error: 'Nama, username/email (min 3 karakter tanpa spasi), peran, dan kata sandi (min 8 karakter) wajib diisi.' });
     return;
   }
   const normalized = email.trim().toLowerCase();
-  if (db.users.some((u) => u.email === normalized)) {
-    res.status(409).json({ error: 'Email sudah digunakan oleh akun lain.' });
+  if (db.users.some((u) => u.email.toLowerCase() === normalized)) {
+    res.status(409).json({ error: 'Username atau email sudah digunakan oleh akun lain.' });
     return;
   }
   const newUser = createStaffUserAccount({

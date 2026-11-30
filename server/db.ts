@@ -19,6 +19,7 @@ import type {
 } from '../src/types/index.ts';
 import { type EncryptedBiometricPayload, generateId, hashPassword } from './crypto.ts';
 import {
+  fetchUsersFromPostgres,
   getPostgresStorageState,
   initPostgresStorage,
   schedulePostgresSync,
@@ -141,6 +142,14 @@ export async function initDatabase(): Promise<void> {
     return;
   }
   getDb();
+}
+
+export async function syncUsersFromPostgresIfAvailable(): Promise<void> {
+  const freshUsers = await fetchUsersFromPostgres();
+  if (freshUsers) {
+    const db = getDb();
+    db.users = freshUsers;
+  }
 }
 
 export function getStorageStatus(): {

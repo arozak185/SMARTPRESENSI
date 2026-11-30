@@ -1022,3 +1022,27 @@ export function schedulePostgresSync(snapshot: DatabaseSchema): void {
     })
     .catch(() => {});
 }
+
+export async function fetchUsersFromPostgres(): Promise<StoredUser[] | null> {
+  if (!pool || !storageState.connected) return null;
+  try {
+    const res = await pool.query('SELECT * FROM users ORDER BY created_at ASC');
+    const users: StoredUser[] = res.rows.map((r) => ({
+      id: r.id,
+      name: r.name,
+      email: r.email,
+      role: r.role,
+      assignedClassId: r.assigned_class_id,
+      teacherId: r.teacher_id,
+      isActive: r.is_active,
+      passwordHash: r.password_hash,
+      createdAt: r.created_at,
+      updatedAt: r.updated_at,
+    }));
+    lastSyncedHashes.set('users', hashCollection(users));
+    return users;
+  } catch (err) {
+    console.warn(`[Supabase/PostgreSQL] Refresh users warning: ${sanitizeDbError(err)}`);
+    return null;
+  }
+}

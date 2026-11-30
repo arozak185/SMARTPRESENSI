@@ -20,7 +20,7 @@ export function LoginPage({ onOpenKiosk }: { onOpenKiosk?: () => void }) {
     e.preventDefault();
     setErrorMsg(null);
     if (!email.trim() || !password) {
-      setErrorMsg('Email dan kata sandi wajib diisi.');
+      setErrorMsg('Username/email dan kata sandi wajib diisi.');
       return;
     }
     setSubmitting(true);
@@ -41,8 +41,8 @@ export function LoginPage({ onOpenKiosk }: { onOpenKiosk?: () => void }) {
       setErrorMsg('Nama lengkap administrator minimal 3 karakter.');
       return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setErrorMsg('Format email tidak valid.');
+    if (email.trim().length < 3 || /\s/.test(email.trim())) {
+      setErrorMsg('Username atau email minimal 3 karakter tanpa spasi.');
       return;
     }
     if (password.length < 8) {
@@ -186,16 +186,16 @@ export function LoginPage({ onOpenKiosk }: { onOpenKiosk?: () => void }) {
 
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1.5">
-                  Email Resmi Sekolah
+                  Username atau Email Resmi Sekolah
                 </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
-                    type="email"
+                    type="text"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="admin@smkassyafiiyah.sch.id"
+                    placeholder="administrator atau admin@smkassyafiiyah.sch.id"
                     className="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-700"
                   />
                 </div>
@@ -270,16 +270,16 @@ export function LoginPage({ onOpenKiosk }: { onOpenKiosk?: () => void }) {
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1.5">
-                  Email Pengguna
+                  Username atau Email
                 </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
-                    type="email"
+                    type="text"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="nama@smkassyafiiyah.sch.id"
+                    placeholder="administrator atau nama@smkassyafiiyah.sch.id"
                     className="w-full pl-9 pr-3 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-700"
                   />
                 </div>
