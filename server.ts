@@ -2,7 +2,6 @@ import 'dotenv/config';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
-import { createServer as createViteServer } from 'vite';
 import type {
   AcademicCalendarEvent,
   AcademicYear,
@@ -47,7 +46,7 @@ interface AuthenticatedRequest extends Request {
   authUser?: UserAccount;
 }
 
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 const app = express();
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '5mb' }));
@@ -2190,6 +2189,10 @@ async function startServer(): Promise<void> {
     app.use('/models', express.static(modelsPath));
   }
 
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'Endpoint API tidak ditemukan.' });
+  });
+
   if (process.env.NODE_ENV === 'production') {
     const distPath = path.resolve(process.cwd(), 'dist');
     const distModels = path.join(distPath, 'models');
@@ -2201,6 +2204,7 @@ async function startServer(): Promise<void> {
       res.sendFile(path.join(distPath, 'index.html'));
     });
   } else {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: {
         middlewareMode: true,

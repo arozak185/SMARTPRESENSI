@@ -32,7 +32,7 @@ export function getAuthToken(): string | null {
   return authTokenInMemory;
 }
 
-async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
+async function apiRequest<T>(path: string, options: RequestInit = {}, attempt = 0): Promise<T> {
   const headers = new Headers(options.headers);
   if (!headers.has('Content-Type') && options.body) {
     headers.set('Content-Type', 'application/json');
@@ -46,13 +46,25 @@ async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T
     headers,
   });
 
-  const data = (await res.json().catch(() => ({}))) as T & {
+  const contentType = res.headers.get('content-type') ?? '';
+  const isJson = contentType.includes('application/json');
+
+  if (!isJson && (res.status === 404 || res.status === 502 || res.status === 503) && attempt === 0) {
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    return apiRequest<T>(path, options, 1);
+  }
+
+  const data = (isJson ? await res.json().catch(() => ({})) : {}) as T & {
     error?: string;
     message?: string;
   };
 
   if (!res.ok) {
-    const err = new Error(data.error || data.message || `Permintaan gagal (${res.status})`) as Error & {
+    const fallbackMessage =
+      res.status === 404 && !isJson
+        ? 'Server API tidak merespons (404). Tunggu beberapa detik lalu muat ulang halaman, atau pastikan Anda membuka URL aplikasi Dev/Publish terbaru.'
+        : `Permintaan gagal (${res.status})`;
+    const err = new Error(data.error || data.message || fallbackMessage) as Error & {
       status?: number;
       payload?: unknown;
     };
